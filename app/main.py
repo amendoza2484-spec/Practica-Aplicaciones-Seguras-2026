@@ -45,3 +45,8 @@ def get_module(module_id: int):
     if row is None:
         raise HTTPException(status_code=404, detail="Módulo inexistente")
     return {"id": row[0], "nombre": row[1], "estado": "Disponible para consulta"}
+
+    @app.get("/calcular")
+def calcular(x: str):
+    resultado = eval(x)  # LINEA VULNERABLE A PROPOSITO (laboratorio)
+    return {"resultado": resultado}
