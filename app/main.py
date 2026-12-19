@@ -72,7 +72,8 @@ def health():
 @app.post("/login")
 def login(datos: Credenciales, request: Request):
     # Nunca se registra la clave; %r evita falsificar líneas del log
-    log.warning("login_fallido usuario=%r ruta=%s", datos.usuario, request.url.path)
+    usuario = datos.usuario.replace("\r", "").replace("\n", "")
+    log.warning("login_fallido usuario=%r ruta=%s", usuario, request.url.path)
     raise HTTPException(status_code=401, detail="Credenciales inválidas")
 
 
