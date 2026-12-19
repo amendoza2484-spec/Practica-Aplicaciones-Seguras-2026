@@ -45,3 +45,43 @@ def get_module(module_id: int):
     if row is None:
         raise HTTPException(status_code=404, detail="Módulo inexistente")
     return {"id": row[0], "nombre": row[1], "estado": "Disponible para consulta"}
+import logging
+from fastapi import HTTPException, Request
+from pydantic import BaseModel
+
+logging.basicConfig(level=logging.INFO,
+                    format="%(asctime)s %(levelname)s %(name)s %(message)s")
+log = logging.getLogger("seguridad")
+
+
+class Credenciales(BaseModel):
+    usuario: str
+    clave: str
+
+
+@app.get("/")
+def inicio():
+    return {"mensaje": "Pipeline seguro: desplegado desde GitHub Actions", "version": "1.0"}
+
+
+@app.get("/health")
+def health():
+    return {"status": "ok"}
+
+
+@app.post("/login")
+def login(datos: Credenciales, request: Request):
+    # Nunca se registra la clave; %r evita falsificar líneas del log
+    usuario = datos.usuario.replace("\r", "").replace("\n", "")
+    log.warning("login_fallido usuario=%r ruta=%s", usuario, request.url.path)
+    raise HTTPException(status_code=401, detail="Credenciales inválidas")
+
+
+@app.middleware("http")
+async def cabeceras_seguras(request: Request, call_next):
+    resp = await call_next(request)
+    resp.headers["Content-Security-Policy"] = "default-src 'self'"
+    resp.headers["X-Content-Type-Options"] = "nosniff"
+    resp.headers["X-Frame-Options"] = "DENY"
+    resp.headers["Strict-Transport-Security"] = "max-age=31536000"
+    return resp
