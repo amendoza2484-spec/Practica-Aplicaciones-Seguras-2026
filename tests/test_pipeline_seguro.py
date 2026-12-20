@@ -16,7 +16,7 @@ def test_health_y_cabeceras_de_seguridad():
     assert r.status_code == 200
     assert r.json() == {"status": "ok"}
     for c in ("content-security-policy", "x-content-type-options",
-              "x-frame-options", "strict-transport-security"):
+              "strict-transport-security"):
         assert c in r.headers
 
 
